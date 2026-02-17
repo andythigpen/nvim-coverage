@@ -153,6 +153,9 @@ local defaults = {
         php = {
             coverage_file = "coverage/cobertura.xml",
             path_mappings = {},
+        },
+        sh = {
+            coverage_file = "coverage/lcov.info",
         }
     },
     lcov_file = nil,
