@@ -122,6 +122,10 @@ local defaults = {
             -- https://github.com/andythigpen/nvim-coverage/issues/41)
             disable_auto_reload = true,
         },
+        kotlin = {
+            coverage_file = "build/reports/jacoco/test/jacocoTestReport.xml",
+            dir_prefix = "src/main/kotlin",
+        },
         lua = {
             coverage_file = "luacov.report.out",
         },
