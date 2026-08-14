@@ -74,7 +74,7 @@ M.load = function(callback)
 
 		-- classes
 		for _, class in ipairs(pack.class) do
-			local filename = Path:new(dir .. "/" .. class._attr.sourcefilename).filename -- with .java
+			local filename = Path:new(dir .. "/" .. class._attr.sourcefilename).filename -- with .kt
 
 			-- set file total counters
 			local file_total_lines = get_attr_by_type_name(class.counter, "LINE")
