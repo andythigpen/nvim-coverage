@@ -14,6 +14,7 @@ Currently supports:
 - C# (lcov - see wiki for details)
 - Dart (lcov)
 - Go (coverprofile)
+- Java/Kotlin (jacoco)
 - Javascript/Typescript (lcov): [jest](https://jestjs.io/docs/getting-started)
 - Julia (lcov): [Pkg.jl](https://pkgdocs.julialang.org/v1/)
 - Python (json): [coverage.py](https://coverage.readthedocs.io/en/6.3.2/index.html)
@@ -32,6 +33,7 @@ Branch (partial) coverage support:
 | C#                    | :x: |
 | Dart                  | :heavy_check_mark: (untested) |
 | Go                    | :x: |
+| Java/Kotlin           | :heavy_check_mark: (untested) |
 | Javascript/Typescript | :heavy_check_mark: |
 | Julia                 | :heavy_check_mark: (untested) |
 | Python                | :heavy_check_mark: |

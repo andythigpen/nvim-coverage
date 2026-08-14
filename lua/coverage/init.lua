@@ -69,10 +69,16 @@ M.load = function(place)
     -- and when the language setup allows it
     if config.opts.auto_reload and
         lang_config ~= nil and
-        lang_config.coverage_file ~= nil and
         not lang_config.disable_auto_reload then
-        local coverage_file = util.get_coverage_file(lang_config.coverage_file)
-        watch.start(coverage_file, load_lang)
+        local coverage_file
+        if lang.get_coverage_file then
+            coverage_file = lang.get_coverage_file()
+        elseif lang_config.coverage_file ~= nil then
+            coverage_file = util.get_coverage_file(lang_config.coverage_file)
+        end
+        if coverage_file then
+            watch.start(coverage_file, load_lang)
+        end
     end
 
     signs.clear()
