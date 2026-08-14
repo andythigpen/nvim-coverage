@@ -6,6 +6,17 @@ local util = require("coverage.util")
 local cs = require("coverage.signs")
 local lom = require("neotest.lib.xml")
 
+-- Helper to ensure single elements parsed by neotest.lib.xml are treated as arrays
+local function ensure_array(tbl)
+	if not tbl then
+		return {}
+	end
+	if not tbl[1] then
+		return { tbl }
+	end
+	return tbl
+end
+
 --- Loads a coverage report.
 -- @param callback called with results of the coverage report
 M.load = function(callback)
@@ -17,7 +28,32 @@ M.load = function(callback)
 		return
 	end
 
-	local dir_prefix = Path:new(config.opts.lang.kotlin.dir_prefix .. "/").filename
+	local dir_prefix = config.opts.lang.kotlin.dir_prefix or "src/main/kotlin"
+
+	-- Helper to resolve the path of a source file across root and any subprojects
+	local resolve_file = function(pack_name, filename)
+		-- Candidate 1: Root project
+		local root_path = Path:new({ dir_prefix, pack_name, filename })
+		if root_path:exists() then
+			return root_path.filename
+		end
+
+		-- Candidate 2: Check all directories in the current working directory (subprojects)
+		local cwd = vim.fn.getcwd()
+		local entries = vim.fn.readdir(cwd)
+		for _, entry in ipairs(entries) do
+			local entry_path = Path:new({ cwd, entry })
+			if entry_path:is_dir() then
+				local candidate = Path:new({ entry, dir_prefix, pack_name, filename })
+				if candidate:exists() then
+					return candidate.filename
+				end
+			end
+		end
+
+		-- Fallback to the root path filename if not found on disk
+		return root_path.filename
+	end
 
 	-- Parse into object
 	local jacoco = lom.parse(table.concat(vim.fn.readfile(p.filename), ""))
@@ -38,7 +74,7 @@ M.load = function(callback)
 		if not tag then
 			return nil
 		end
-		for _, value in ipairs(tag) do
+		for _, value in ipairs(ensure_array(tag)) do
 			if value._attr.type == type_name then
 				return value._attr
 			end
@@ -67,14 +103,11 @@ M.load = function(callback)
 	end
 
 	-- obtains fine grained data
-	local packages = assert(jacoco.report.package, "not able to read jacoco.report.package")
-	assert(type(packages) == "table")
+	local packages = ensure_array(assert(jacoco.report.package, "not able to read jacoco.report.package"))
 	for _, pack in ipairs(packages) do
-		local dir = dir_prefix .. pack._attr.name
-
 		-- classes
-		for _, class in ipairs(pack.class) do
-			local filename = Path:new(dir .. "/" .. class._attr.sourcefilename).filename -- with .kt
+		for _, class in ipairs(ensure_array(pack.class)) do
+			local filename = resolve_file(pack._attr.name, class._attr.sourcefilename)
 
 			-- set file total counters
 			local file_total_lines = get_attr_by_type_name(class.counter, "LINE")
@@ -94,7 +127,7 @@ M.load = function(callback)
 			}
 		end
 
-		for _, src_file in ipairs(pack.sourcefile) do
+		for _, src_file in ipairs(ensure_array(pack.sourcefile)) do
 			local lines = src_file.line
 			-- So, jacoco reports in terms of instructions
 			-- which is neat, but not uh that useful for this purpose.
@@ -107,9 +140,9 @@ M.load = function(callback)
 			--     3. Covered branch
 			--     4. Covered instruction (as line)
 			if lines then
-				for _, line in ipairs(lines) do
+				for _, line in ipairs(ensure_array(lines)) do
 					local line_number = assert(tonumber(line._attr.nr))
-					local filename = Path:new(dir .. "/" .. src_file._attr.name).filename
+					local filename = resolve_file(pack._attr.name, src_file._attr.name)
 
 					local mb = assert(line._attr.mb) ~= "0"
 					local mi = assert(line._attr.mi) ~= "0"
@@ -192,3 +225,4 @@ M.summary = function(data)
 end
 
 return M
+
