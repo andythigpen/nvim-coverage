@@ -123,52 +123,7 @@ local defaults = {
             disable_auto_reload = true,
         },
         kotlin = {
-            coverage_file = function()
-                local Path = require("plenary.path")
-                local current_file = vim.fn.expand("%:p")
-                local dir_prefix = "src/main/kotlin"
-                if M.opts.lang and M.opts.lang.kotlin and M.opts.lang.kotlin.dir_prefix then
-                    dir_prefix = M.opts.lang.kotlin.dir_prefix
-                end
-
-                -- Find where dir_prefix starts in the path to identify subproject root
-                local start_idx, _ = current_file:find(dir_prefix)
-                if start_idx then
-                    local subproject_root = current_file:sub(1, start_idx - 1)
-                    local path = Path:new({subproject_root, "build/reports/jacoco/test/jacocoTestReport.xml"})
-                    if path:exists() then
-                        return path.filename
-                    end
-                end
-
-                -- Fallback 1: check root project coverage file
-                local root_path = Path:new("build/reports/jacoco/test/jacocoTestReport.xml")
-                if root_path:exists() then
-                    return root_path.filename
-                end
-
-                -- Fallback 2: check root project aggregated coverage file
-                local aggregated_root_path = Path:new("build/reports/jacoco/jacocoAggregatedReport/jacocoAggregatedReport.xml")
-                if aggregated_root_path:exists() then
-                    return aggregated_root_path.filename
-                end
-
-                -- Fallback 3: check if any subproject has a coverage file
-                local cwd = vim.fn.getcwd()
-                local entries = vim.fn.readdir(cwd)
-                for _, entry in ipairs(entries) do
-                    local entry_path = Path:new({cwd, entry})
-                    if entry_path:is_dir() then
-                        local path = Path:new({entry, "build/reports/jacoco/test/jacocoTestReport.xml"})
-                        if path:exists() then
-                            return path.filename
-                        end
-                    end
-                end
-
-                -- Ultimate fallback: default location
-                return "build/reports/jacoco/test/jacocoTestReport.xml"
-            end,
+            coverage_file = "build/reports/jacoco/test/jacocoTestReport.xml",
             dir_prefix = "src/main/kotlin",
         },
         lua = {
